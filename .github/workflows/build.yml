@@ -1,0 +1,29 @@
+name: build-windows
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build
+        run: cargo build --release -p brutal_editor
+      - name: Installer
+        shell: bash
+        run: |
+          mkdir -p dist_win
+          cp target/release/editor.exe target/release/player.exe README.md dist_win/
+          cp -r docs dist_win/docs
+          choco install innosetup -y --no-progress
+          "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" installer/brutal.iss
+          cp installer_out/BrutalEngineSetup.exe .
+          cd dist_win && 7z a ../BrutalEngine-Portable-windows.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BrutalEngine-Windows
+          path: |
+            BrutalEngineSetup.exe
+            BrutalEngine-Portable-windows.zip
