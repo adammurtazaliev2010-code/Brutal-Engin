@@ -1,0 +1,31 @@
+[package]
+name = "brutal_editor"
+version = "0.1.0"
+edition = "2021"
+description = "Visual editor and player for Brutal Engine"
+license = "MIT"
+default-run = "editor"
+
+[[bin]]
+name = "editor"
+path = "src/main.rs"
+
+[[bin]]
+name = "player"
+path = "src/player.rs"
+
+[dependencies]
+brutal_engine = { path = "..", features = ["scripting", "physics", "physics3d"] }
+egui = "0.31"
+egui-wgpu = "0.31"
+egui-winit = { version = "0.31", default-features = false, features = ["clipboard", "links"] }
+serde_json = "1"
+log = "0.4"
+
+# Sound: automatic on Windows and macOS; on Linux build with `--features audio` (needs libasound2-dev).
+[target.'cfg(not(target_os = "linux"))'.dependencies]
+brutal_engine = { path = "..", features = ["audio"] }
+
+[features]
+# Sound on Linux (needs ALSA headers: apt install libasound2-dev).
+audio = ["brutal_engine/audio"]
