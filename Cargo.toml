@@ -1,0 +1,65 @@
+[package]
+name = "brutal_engine"
+version = "0.1.0"
+edition = "2021"
+description = "Brutal Engine: a fast 2D/3D game engine in Rust (wgpu + ECS)"
+license = "MIT"
+
+[workspace]
+members = ["editor"]
+exclude = ["templates/game"]
+
+[dependencies]
+wgpu = "24"
+winit = "0.30"
+hecs = "0.10"
+rapier2d = { version = "0.22", optional = true }
+rapier3d = { version = "0.22", optional = true }
+rhai = { version = "1", optional = true }
+glam = { version = "0.29", features = ["bytemuck"] }
+bytemuck = { version = "1", features = ["derive"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+pollster = "0.4"
+gltf = { version = "1", default-features = false, features = ["import", "utils"] }
+log = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rodio = { version = "0.20", optional = true }
+font8x8 = "0.3"
+fontdue = "0.9"
+env_logger = "0.11"
+
+[target.'cfg(target_os = "android")'.dependencies]
+android_logger = "0.14"
+winit = { version = "0.30", features = ["android-native-activity"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+
+[profile.dev]
+opt-level = 1
+
+[dev-dependencies]
+naga = { version = "24", features = ["wgsl-in"] }
+
+[features]
+default = ["physics"]
+# Rigid-body 2D physics (rapier2d): gravity, collisions, joints-free bodies.
+physics = ["dep:rapier2d"]
+# Rigid-body 3D physics (rapier3d).
+physics3d = ["dep:rapier3d"]
+# Scene files, project runtime and Rhai scripting (used by the editor and the player).
+scripting = ["dep:rhai"]
+# Sound playback via rodio (WAV, OGG, MP3, FLAC). Needs ALSA dev headers on Linux
+# (`libasound2-dev`), the NDK on Android. Off by default.
+audio = ["dep:rodio"]
+
+[[example]]
+name = "physics_2d"
+required-features = ["physics"]
+
+[[example]]
+name = "physics_3d"
+required-features = ["physics3d"]
